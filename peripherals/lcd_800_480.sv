@@ -51,13 +51,12 @@ module lcd_800_480
             LineCount       <=  16'b0;
             PixelCount      <=  16'b0;
             end
-        else if(  PixelCount  ==  PixelForHS ) begin
+        else if( PixelCount == PixelForHS - 1 ) begin
             PixelCount      <=  16'b0;
-            LineCount       <=  LineCount + 1'b1;
-            end
-        else if(  LineCount  == LineForVS  ) begin
-            LineCount       <=  16'b0;
-            PixelCount      <=  16'b0;
+            if( LineCount == LineForVS - 1 )
+                LineCount   <=  16'b0;
+            else
+                LineCount   <=  LineCount + 1'b1;
             end
         else
             PixelCount      <=  PixelCount + 1'b1;
@@ -70,7 +69,7 @@ module lcd_800_480
     //assign  FIFO_RST  = (( PixelCount ==0)) ? 1'b1 : 1'b0;  //留给主机H_BackPorch的时间进入中断，发送数据
 
     assign  LCD_DE = (  ( PixelCount >= H_BackPorch ) &&
-                        ( PixelCount <= PixelForHS-H_FrontPorch ) &&
+                        ( PixelCount < PixelForHS-H_FrontPorch ) &&
                         ( LineCount >= V_BackPorch ) &&
                         ( LineCount <= LineForVS-V_FrontPorch-1 ))  ? 1'b1 : 1'b0;
                         //这里不减一，会抖动
